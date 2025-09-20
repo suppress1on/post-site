@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Virtual Environment
+venv/
+env/
+
+# Django
+media/
+static/
+
+# IDE-related files
+.vscode/
+.idea/
+
+# Docker
+*.env
+*.log
+docker-compose.override.yml
+docker-compose.prod.yml
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Database files
+*.sqlite3
