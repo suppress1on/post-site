@@ -1,0 +1,11 @@
+# db-chart/values.yaml
+databases:
+  - name: post-db
+    user: postgres
+    password: super
+  - name: user-db
+    user: postgres
+    password: super
+  - name: comment-db
+    user: postgres
+    password: super

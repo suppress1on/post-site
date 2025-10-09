@@ -1,0 +1,14 @@
+# microservices-chart/templates/service-service.yaml
+{{- range .Values.services }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}-service
+spec:
+  selector:
+    app: {{ .name }}
+  ports:
+    - protocol: TCP
+      port: {{ .port }}
+      targetPort: 8000
+{{- end }}

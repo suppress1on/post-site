@@ -1,0 +1,13 @@
+services:
+  - name: post-service
+    image: post_service:latest
+    port: 8000
+    db_host: post-db-service
+  - name: user-service
+    image: user_service:latest
+    port: 8001
+    db_host: user-db-service
+  - name: comment-service
+    image: comment_service:latest
+    port: 8002
+    db_host: comment-db-service

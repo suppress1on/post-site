@@ -1,0 +1,15 @@
+# db-chart/templates/database-service.yaml
+{{- range .Values.databases }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}-service
+spec:
+  selector:
+    app: {{ .name }}
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+---
+{{- end }}

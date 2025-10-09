@@ -1,0 +1,57 @@
+# k8s/database.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: post-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: post-db-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: post-db
+  template:
+    metadata:
+      labels:
+        app: post-db
+    spec:
+      containers:
+        - name: post-db
+          image: postgres:14-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "postgres"
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "super"
+          volumeMounts:
+            - name: post-db-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: post-db-storage
+          persistentVolumeClaim:
+            claimName: post-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: post-db-service
+spec:
+  selector:
+    app: post-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432

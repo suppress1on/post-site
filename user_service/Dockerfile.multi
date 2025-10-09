@@ -1,0 +1,49 @@
+# ----------------------------------------------------------------------
+# СТАДИЯ 1: BUILDER (Сборка зависимостей)
+# ----------------------------------------------------------------------
+FROM python:3.12-slim AS builder
+
+# Установка системных зависимостей, создание venv и установка Python-зависимостей - всё в 1 RUN.
+ENV VIRTUAL_ENV=/venv
+WORKDIR /app
+COPY requirements.txt .
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        # Инструменты для компиляции psycopg2
+        gcc \
+        libpq-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    # Создание venv и установка зависимостей
+    && python3 -m venv $VIRTUAL_ENV \
+    && $VIRTUAL_ENV/bin/pip install --upgrade pip \
+    && $VIRTUAL_ENV/bin/pip install --no-cache-dir -r requirements.txt
+    
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+# ----------------------------------------------------------------------
+# СТАДИЯ 2: RUNTIME (Финальный образ для продакшена)
+# ----------------------------------------------------------------------
+FROM python:3.12-slim
+
+# Установка ТОЛЬКО клиентской части PostgreSQL (libpq5) и очистка в 1 RUN.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpq5 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Установка переменных окружения
+ENV VIRTUAL_ENV=/venv
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
+
+# Копирование и запуск
+WORKDIR /app
+COPY --from=builder /venv /venv
+COPY . /app
+
+EXPOSE 8000
+# CMD должен запускать Gunicorn через entrypoint.sh для миграций!
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "posts_project.wsgi"]
